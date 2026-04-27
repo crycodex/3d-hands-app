@@ -80,17 +80,41 @@ export const useHandDistance = (canvasRef?: RefObject<HTMLCanvasElement | null>)
       }
     });
 
-    const camera = new Camera(videoElement, {
-      onFrame: async () => {
-        await hands.send({ image: videoElement });
-      },
-      width: 640,
-      height: 480,
-    });
-    camera.start();
+    let camera: any = null;
+
+    const initCamera = async () => {
+      try {
+        // Pedir permisos explícitamente para asegurar que el navegador muestre el prompt
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          // Liberamos este stream inicial, el utility Camera de MediaPipe creará el suyo
+          stream.getTracks().forEach(track => track.stop());
+        } else {
+          console.error("navigator.mediaDevices.getUserMedia no está soportado en este navegador.");
+          alert("Tu navegador no soporta el acceso a la cámara.");
+          return;
+        }
+
+        camera = new Camera(videoElement, {
+          onFrame: async () => {
+            await hands.send({ image: videoElement });
+          },
+          width: 640,
+          height: 480,
+        });
+        await camera.start();
+      } catch (error) {
+        console.error("Error al acceder a la cámara:", error);
+        alert("Por favor, permite el acceso a la cámara en los permisos de tu navegador para poder usar la aplicación.");
+      }
+    };
+
+    initCamera();
 
     return () => {
-      camera.stop();
+      if (camera) {
+        camera.stop();
+      }
       hands.close();
     };
   }, []);
