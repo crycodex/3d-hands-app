@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-// Mediapipe packages use a non-standard export format. Use namespace imports and fallback resolution strategy.
-import * as mpHands from '@mediapipe/hands';
-import * as mpCamera from '@mediapipe/camera_utils';
-import * as mpDrawing from '@mediapipe/drawing_utils';
-
-const Hands = mpHands.Hands || (mpHands as any).default?.Hands || (window as any).Hands;
-const Camera = mpCamera.Camera || (mpCamera as any).default?.Camera || (window as any).Camera;
-const drawConnectors = mpDrawing.drawConnectors || (mpDrawing as any).default?.drawConnectors || (window as any).drawConnectors;
-const drawLandmarks = mpDrawing.drawLandmarks || (mpDrawing as any).default?.drawLandmarks || (window as any).drawLandmarks;
-const HAND_CONNECTIONS = mpHands.HAND_CONNECTIONS || (mpHands as any).default?.HAND_CONNECTIONS || (window as any).HAND_CONNECTIONS || [
+// MediaPipe is now loaded globally via CDN scripts in index.html to avoid bundler issues
+const Hands = (window as any).Hands;
+const Camera = (window as any).Camera;
+const drawConnectors = (window as any).drawConnectors;
+const drawLandmarks = (window as any).drawLandmarks;
+const HAND_CONNECTIONS = (window as any).HAND_CONNECTIONS || [
   [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8],
   [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15],
   [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]
